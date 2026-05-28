@@ -44,6 +44,7 @@ public class FileLoggingRoute extends RouteBuilder {
                     exchange.getMessage().setHeader("CamelFileName", filename);
                 })
                 .to("file:" + config.getLogDirectory())
+                .to("jms:queue:gamelog.rest.calls")
                 .log("[${header.LogMethod}] Saved to ${header.CamelFileName}");
     }
 }
