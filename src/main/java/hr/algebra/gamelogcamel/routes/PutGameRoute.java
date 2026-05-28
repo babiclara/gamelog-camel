@@ -42,6 +42,7 @@ public class PutGameRoute extends RouteBuilder {
                 .setHeader("LogMethod", constant("PUT"))
                 .setHeader("LogUrl", constant(url))
                 .setHeader("LogRequestBody", constant(requestBody))
+                .setHeader("RouteAuthToken", constant("gamelog-internal"))
                 .setBody(constant(requestBody))
                 .to(url + "?bridgeEndpoint=true&throwExceptionOnFailure=false")
                 .convertBodyTo(String.class)

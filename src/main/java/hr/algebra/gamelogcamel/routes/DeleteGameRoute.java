@@ -28,6 +28,7 @@ public class DeleteGameRoute extends RouteBuilder {
                 .setHeader("CamelHttpMethod", constant("DELETE"))
                 .setHeader("LogMethod", constant("DELETE"))
                 .setHeader("LogUrl", constant(url))
+                .setHeader("RouteAuthToken", constant("gamelog-internal"))
                 .to(url + "?bridgeEndpoint=true&throwExceptionOnFailure=false")
                 .convertBodyTo(String.class)
                 .to("direct:writeLog");

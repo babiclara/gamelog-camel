@@ -53,6 +53,7 @@ public class PostGameRoute extends RouteBuilder {
                 .setHeader("CamelHttpMethod", constant("POST"))
                 .setHeader("LogMethod", constant("POST"))
                 .setHeader("LogUrl", constant(url))
+                .setHeader("RouteAuthToken", constant("gamelog-internal"))
                 .to(url + "?bridgeEndpoint=true")
                 .convertBodyTo(String.class)
                 .to("direct:writeLog");

@@ -29,6 +29,7 @@ public class GetGamesRoute extends RouteBuilder {
                 .setHeader("CamelHttpMethod", constant("GET"))
                 .setHeader("LogMethod", constant("GET"))
                 .setHeader("LogUrl", constant(url))
+                .setHeader("RouteAuthToken", constant("gamelog-internal"))
                 .to(url + "?bridgeEndpoint=true")
                 .convertBodyTo(String.class)
                 .to("direct:writeLog");

@@ -24,6 +24,7 @@ public class FileLoggingRoute extends RouteBuilder {
 
         from("direct:writeLog")
                 .routeId("file-logging-route")
+                .routePolicyRef("authorizationRoutePolicy")
                 .process(exchange -> {
                     String method = exchange.getMessage().getHeader("LogMethod", String.class);
                     String url = exchange.getMessage().getHeader("LogUrl", String.class);
