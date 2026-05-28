@@ -9,6 +9,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
 
 @Component
 public class JwtTokenProvider {
@@ -20,24 +21,24 @@ public class JwtTokenProvider {
     private final ObjectMapper json = new ObjectMapper();
 
     private String cachedToken;
+    private Instant expiresAt;
 
     public JwtTokenProvider(BackendConfig config) {
         this.config = config;
     }
 
     public synchronized String getToken() {
-        if (cachedToken == null) {
-            cachedToken = login();
+        if (cachedToken == null || isExpired()) {
+            login();
         }
         return cachedToken;
     }
 
-    public synchronized String refresh() {
-        cachedToken = login();
-        return cachedToken;
+    private boolean isExpired() {
+        return expiresAt == null || Instant.now().isAfter(expiresAt);
     }
 
-    private String login() {
+    private void login() {
         try {
             String body = String.format(
                     "{\"username\":\"%s\",\"password\":\"%s\"}",
@@ -54,7 +55,10 @@ public class JwtTokenProvider {
                 throw new IllegalStateException("Login failed: HTTP " + resp.statusCode() + " — " + resp.body());
             }
             JsonNode node = json.readTree(resp.body());
-            return node.get("accessToken").asText();
+            cachedToken = node.get("accessToken").asText();
+
+            long expiresInMs = node.has("expiresIn") ? node.get("expiresIn").asLong() : 900000;
+            expiresAt = Instant.now().plusMillis(expiresInMs).minusSeconds(30);
         } catch (Exception e) {
             throw new IllegalStateException("Cannot obtain JWT: " + e.getMessage(), e);
         }

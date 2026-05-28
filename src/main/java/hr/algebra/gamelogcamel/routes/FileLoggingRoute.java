@@ -1,6 +1,7 @@
 package hr.algebra.gamelogcamel.routes;
 
 import hr.algebra.gamelogcamel.BackendConfig;
+import hr.algebra.gamelogcamel.PayloadCrypto;
 import org.apache.camel.builder.RouteBuilder;
 import org.springframework.stereotype.Component;
 
@@ -11,9 +12,11 @@ import java.time.format.DateTimeFormatter;
 public class FileLoggingRoute extends RouteBuilder {
 
     private final BackendConfig config;
+    private final PayloadCrypto crypto;
 
-    public FileLoggingRoute(BackendConfig config) {
+    public FileLoggingRoute(BackendConfig config, PayloadCrypto crypto) {
         this.config = config;
+        this.crypto = crypto;
     }
 
     @Override
@@ -44,7 +47,12 @@ public class FileLoggingRoute extends RouteBuilder {
                     exchange.getMessage().setHeader("CamelFileName", filename);
                 })
                 .to("file:" + config.getLogDirectory())
+                .process(exchange -> {
+                    String plain = exchange.getMessage().getBody(String.class);
+                    String encrypted = crypto.encrypt(plain);
+                    exchange.getMessage().setBody(encrypted);
+                })
                 .to("jms:queue:gamelog.rest.calls")
-                .log("[${header.LogMethod}] Saved to ${header.CamelFileName}");
+                .log("[${header.LogMethod}] Saved to file (plain) and queue (encrypted)");
     }
 }

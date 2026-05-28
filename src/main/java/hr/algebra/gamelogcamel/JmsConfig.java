@@ -5,6 +5,8 @@ import org.apache.camel.component.jms.JmsComponent;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.List;
+
 @Configuration
 public class JmsConfig {
 
@@ -20,6 +22,7 @@ public class JmsConfig {
         factory.setBrokerURL(config.getActivemqBrokerUrl());
         factory.setUserName(config.getActivemqUsername());
         factory.setPassword(config.getActivemqPassword());
+        factory.setTrustedPackages(List.of("java.lang", "java.util", "hr.algebra"));
         return factory;
     }
 
