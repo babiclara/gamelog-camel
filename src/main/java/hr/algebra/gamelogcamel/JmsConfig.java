@@ -8,12 +8,18 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class JmsConfig {
 
+    private final BackendConfig config;
+
+    public JmsConfig(BackendConfig config) {
+        this.config = config;
+    }
+
     @Bean
     public ActiveMQConnectionFactory activeMQConnectionFactory() {
         ActiveMQConnectionFactory factory = new ActiveMQConnectionFactory();
-        factory.setBrokerURL("tcp://localhost:61616");
-        factory.setUserName("admin");
-        factory.setPassword("admin");
+        factory.setBrokerURL(config.getActivemqBrokerUrl());
+        factory.setUserName(config.getActivemqUsername());
+        factory.setPassword(config.getActivemqPassword());
         return factory;
     }
 

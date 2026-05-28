@@ -18,8 +18,20 @@ public class BackendConfig {
     @Value("${gamelog.log.directory}")
     private String logDirectory;
 
+    @Value("${gamelog.activemq.broker-url}")
+    private String activemqBrokerUrl;
+
+    @Value("${gamelog.activemq.username}")
+    private String activemqUsername;
+
+    @Value("${gamelog.activemq.password}")
+    private String activemqPassword;
+
     public String getBaseUrl() { return baseUrl; }
     public String getUsername() { return username; }
     public String getPassword() { return password; }
     public String getLogDirectory() { return logDirectory; }
+    public String getActivemqBrokerUrl() { return activemqBrokerUrl; }
+    public String getActivemqUsername() { return activemqUsername; }
+    public String getActivemqPassword() { return activemqPassword; }
 }
